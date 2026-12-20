@@ -45,10 +45,76 @@ async function corregir(texto) {
   return { ok: true, ...aplicarCorrecciones(texto, datos.matches ?? [], diccionario) };
 }
 
+// Palabras pegadas frecuentes cuya corrección es segura y que el corrector
+// ortográfico no siempre sugiere bien.
+const PEGADAS = {
+  atravez: "a través", atraves: "a través", aveces: "a veces", osea: "o sea", enserio: "en serio",
+  talvez: "tal vez", apesar: "a pesar", sinembargo: "sin embargo", almenos: "al menos",
+  deacuerdo: "de acuerdo", alrato: "al rato", envez: "en vez", depronto: "de pronto",
+  encuanto: "en cuanto", porfavor: "por favor", asique: "así que", aparir: "a partir",
+  apartir: "a partir", entonses: "entonces", nomas: "nomás", sobretodo: "sobre todo",
+};
+
+// Cómo "suena" una palabra en español: la mayoría de las faltas son de sonido.
+function fonetica(p) {
+  return p
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ch/g, "1")
+    .replace(/h/g, "")
+    .replace(/v/g, "b")
+    .replace(/w/g, "b")
+    .replace(/ll/g, "y")
+    .replace(/c([ei])/g, "s$1")
+    .replace(/z/g, "s")
+    .replace(/qu/g, "k")
+    .replace(/c/g, "k")
+    .replace(/x/g, "ks")
+    .replace(/g([ei])/g, "j$1");
+}
+
+function distancia(a, b) {
+  const fila = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diagonal = fila[0];
+    fila[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const arriba = fila[j];
+      fila[j] = Math.min(fila[j] + 1, fila[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diagonal = arriba;
+    }
+  }
+  return fila[b.length];
+}
+
+function conMayuscula(original, sugerencia) {
+  return /^[A-ZÁÉÍÓÚÑ]/.test(original) ? sugerencia[0].toUpperCase() + sugerencia.slice(1) : sugerencia;
+}
+
+// Para faltas de ortografía, elige entre las primeras sugerencias la que más
+// se parece en sonido a lo que se escribió (en empate, gana la de LanguageTool).
+function mejorSugerencia(m, original) {
+  const opciones = (m.replacements ?? []).map((r) => r.value).slice(0, 6);
+  if (!opciones.length) return null;
+  const pegada = PEGADAS[original.toLowerCase()];
+  if (pegada) return /^[A-ZÁÉÍÓÚÑ]/.test(opciones[0]) ? conMayuscula("A", pegada) : conMayuscula(original, pegada);
+  if (!m.rule?.id?.startsWith("MORFOLOGIK")) return opciones[0];
+  const base = fonetica(original);
+  let mejor = opciones[0];
+  let menor = Infinity;
+  for (const o of opciones) {
+    const d = distancia(base, fonetica(o));
+    if (d < menor) [mejor, menor] = [o, d];
+  }
+  return mejor;
+}
+
 function aplicarCorrecciones(texto, coincidencias, diccionario) {
   const elegidas = [];
   for (const m of coincidencias) {
-    const sugerencia = m.replacements?.[0]?.value;
+    const original0 = texto.slice(m.offset, m.offset + m.length);
+    const sugerencia = mejorSugerencia(m, original0);
     if (sugerencia == null) continue;
     if (TIPOS_IGNORADOS.has(m.rule?.issueType)) continue;
     if (CATEGORIAS_IGNORADAS.has(m.rule?.category?.id)) continue;
