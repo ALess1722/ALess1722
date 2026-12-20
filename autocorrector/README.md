@@ -1,63 +1,49 @@
-# Autocorrector IA (extensión de Chrome)
+# Corrector gratis (extensión de Chrome)
 
-Corrige y mejora tus mensajes con IA (Claude) en tu CRM, Gmail, Google Docs, Google Sheets y cualquier página.
+Corrige ortografía, acentos, gramática y puntuación en tu CRM, Gmail, Google Docs, Google Sheets y cualquier página. Usa el servicio gratuito de [LanguageTool](https://languagetool.org): **no necesitas cuenta, API key ni pagar nada.**
 
 ## Instalar
 
-1. Descarga este repositorio: en GitHub, botón verde **Code > Download ZIP**, y descomprímelo.
+1. En GitHub, descarga el repositorio con **Code > Download ZIP** y descomprímelo.
 2. En Chrome abre `chrome://extensions`.
 3. Activa **Modo de desarrollador** (arriba a la derecha).
 4. Pulsa **Cargar descomprimida** y elige la carpeta `autocorrector/extension`.
-5. Se abrirá la página de Opciones. Pega tu **API key** de Anthropic, pulsa **Probar conexión** y luego **Guardar**.
-   - La key se crea en https://console.anthropic.com/settings/keys. Necesitas cargar saldo; con 5 USD tienes para mucho tiempo (ver Costos).
-6. **Recarga (F5) las pestañas que ya tenías abiertas**, porque la extensión solo entra en las páginas que se cargan después de instalarla.
+5. **Recarga (F5) las pestañas que ya tenías abiertas**, porque la extensión solo entra en las páginas que se cargan después de instalarla.
 
 ## Usar
 
 | Dónde | Qué haces |
 |---|---|
-| CRM, Gmail, chats, formularios | Escribe tu mensaje y pulsa **Alt+Shift+C** (corregir) o **Alt+Shift+M** (mejorar para cliente). El texto se reemplaza solo. **Ctrl+Z** lo deshace. Si seleccionas una parte, solo se cambia esa parte. |
-| Google Docs y Google Sheets | Selecciona el texto o la celda, **Ctrl+C**, pulsa el atajo y, cuando el panel diga "Copiado", pega con **Ctrl+V**. |
-| Cualquier texto seleccionado | **Clic derecho** > *Corregir / Mejorar para cliente / Parafrasear con IA*. |
-| Ícono de la extensión | Pega un texto y elige Corregir, Mejorar o Parafrasear. |
+| CRM, Gmail, chats, formularios | Escribe tu mensaje y pulsa **Alt+Shift+C**. Se corrige solo y un panel muestra qué cambió. **Ctrl+Z** lo deshace. Si seleccionas una parte, solo se corrige esa parte. |
+| Google Docs y Google Sheets | Selecciona el texto o la celda, **Ctrl+C**, pulsa **Alt+Shift+C** y, cuando el panel diga "Ya está copiado", pega con **Ctrl+V**. |
+| Cualquier texto seleccionado | **Clic derecho** > *Corregir ortografía y gramática*. |
+| Ícono de la extensión | Pega un texto y pulsa Corregir. |
 
-- **Corregir:** solo arregla ortografía, acentos, gramática y puntuación. No cambia tu estilo.
-- **Mejorar para cliente:** además lo deja claro, amable y profesional, sin inventar datos.
-- **Parafrasear:** lo dice con otras palabras.
+En **Opciones** (clic derecho en el ícono > Opciones) puedes:
+- Elegir el idioma: español por defecto, o detección automática si a veces escribes en inglés.
+- Agregar **palabras que nunca se corrigen**, como el nombre de tu empresa, tus productos o apellidos de clientes.
 
-Para cambiar los atajos ve a `chrome://extensions/shortcuts`. En Opciones puedes escribir preferencias que se aplican siempre, por ejemplo "trato a los clientes de usted" o "uso español de México".
+Para cambiar el atajo ve a `chrome://extensions/shortcuts`.
 
-## Costos aproximados
+## Qué corrige y qué no
 
-Pagas directamente a Anthropic por lo que usas. Un mensaje de chat normal cuesta aproximadamente:
+- **Sí:** faltas de ortografía, acentos, concordancia, puntuación y espacios mal puestos.
+- **No:** no cambia tu estilo ni reescribe frases. Las sugerencias de estilo se ignoran a propósito.
+- Respeta los nombres con mayúscula en medio de una frase, las siglas, los correos y los códigos.
 
-| Modelo (en Opciones) | Por mensaje | 1000 mensajes |
-|---|---|---|
-| Claude Opus 5.5 (por defecto, la mejor calidad) | ~0.5 centavos de dólar | ~5 USD |
-| Claude Sonnet 5.5 | ~0.25 centavos | ~2.5 USD |
-| Claude Haiku 5.5 (la más rápida) | ~0.01 centavos | ~0.15 USD |
+## Límites del servicio gratis
 
-En la consola de Anthropic puedes poner un límite de gasto mensual.
+- Unas **20 correcciones por minuto**. Para chats sobra.
+- Textos de hasta unos **18 000 caracteres** por corrección (varias páginas). Para documentos más largos, corrige por partes.
+- Es gratis y sin garantías: si algún día va lento, espera un momento.
 
 ## Privacidad
 
-El texto que corriges se envía a la API de Anthropic para procesarlo. Si en tu trabajo manejas datos de clientes, confirma que tu empresa permite usar herramientas de IA externas. Tu API key se guarda solo en tu navegador.
+El texto que corriges se envía a los servidores de LanguageTool (en Alemania) para revisarlo. Si en tu trabajo manejas datos sensibles de clientes, confirma que tu empresa lo permite.
 
 ## Si algo falla
 
 - **"Recarga esta página":** pulsa F5 en esa pestaña.
 - **No hace nada en Docs o Sheets:** recuerda copiar primero con Ctrl+C.
 - **El atajo no responde:** revisa `chrome://extensions/shortcuts`. Puede que otra extensión ya use esa combinación.
-- **Error de API key o de saldo:** revisa la key en Opciones y el saldo en console.anthropic.com.
-
-## Para modificar el código
-
-`extension/background.js` se genera a partir de `src/background.js`. Si cambias ese archivo, vuelve a generarlo:
-
-```bash
-cd autocorrector
-npm install
-npm run build
-```
-
-Luego, en `chrome://extensions`, pulsa el botón de recargar de la extensión.
+- **"Demasiadas correcciones seguidas":** espera unos segundos.

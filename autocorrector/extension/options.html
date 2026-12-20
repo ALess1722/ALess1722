@@ -2,44 +2,40 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Autocorrector IA · Opciones</title>
+  <title>Corrector gratis · Opciones</title>
   <link rel="stylesheet" href="estilos.css">
   <style>main{max-width:620px;margin:32px auto;padding:0 20px}</style>
 </head>
 <body>
 <main>
-  <h1>Autocorrector IA</h1>
-  <p>Corrige y mejora tus mensajes en el CRM, Google Docs, Google Sheets y cualquier página.</p>
+  <h1>Corrector gratis</h1>
+  <p>Corrige ortografía, acentos, gramática y puntuación en tu CRM, Google Docs, Google Sheets y cualquier página. Usa el servicio gratuito de LanguageTool: no necesitas cuenta ni pagar nada.</p>
 
-  <label for="apiKey">API key de Anthropic</label>
-  <input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
-  <div class="ayuda">Créala en <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> (necesitas cargar saldo). Se guarda solo en este navegador.</div>
-
-  <label for="modelo">Modelo</label>
-  <select id="modelo">
-    <option value="claude-opus-5-5">Claude Opus 5.5: la mejor calidad (recomendado)</option>
-    <option value="claude-sonnet-5-5">Claude Sonnet 5.5: muy buena y algo más barata</option>
-    <option value="claude-haiku-5-5">Claude Haiku 5.5: la más rápida y barata</option>
+  <label for="idioma">Idioma de tus textos</label>
+  <select id="idioma">
+    <option value="es">Español</option>
+    <option value="auto">Detectar automáticamente (si a veces escribes en inglés)</option>
+    <option value="en-US">Inglés (EE. UU.)</option>
+    <option value="pt-BR">Portugués (Brasil)</option>
   </select>
 
-  <label for="instrucciones">Tus preferencias (opcional)</label>
-  <textarea id="instrucciones" rows="4" placeholder="Ejemplos:&#10;Trato a los clientes de usted.&#10;Uso español de México.&#10;No uses signos de apertura ¿ ¡ en los chats."></textarea>
-  <div class="ayuda">Se aplican a todas las correcciones.</div>
+  <label for="diccionario">Palabras que nunca se corrigen</label>
+  <textarea id="diccionario" rows="5" placeholder="Una por línea. Por ejemplo:&#10;nombre de tu empresa&#10;productos&#10;apellidos raros de clientes"></textarea>
+  <div class="ayuda">Los nombres con mayúscula en medio de una frase ya se respetan solos.</div>
 
   <div class="fila" style="margin-top:18px">
     <button id="guardar" class="p">Guardar</button>
-    <button id="probar">Probar conexión</button>
     <span id="estado"></span>
   </div>
 
   <h2>Cómo se usa</h2>
   <ul>
-    <li><b>En el CRM, Gmail o cualquier campo de texto:</b> escribe tu mensaje y pulsa <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> para corregir o <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> para mejorarlo. Se reemplaza solo; <kbd>Ctrl</kbd>+<kbd>Z</kbd> lo deshace. Si seleccionas una parte, solo se cambia esa parte.</li>
-    <li><b>En Google Docs y Google Sheets:</b> selecciona el texto (o la celda), cópialo con <kbd>Ctrl</kbd>+<kbd>C</kbd>, pulsa el atajo y, cuando diga "Copiado", pega con <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
-    <li><b>Clic derecho</b> sobre un texto seleccionado: también aparecen las opciones, incluida <i>Parafrasear</i>.</li>
+    <li><b>En el CRM, Gmail o cualquier campo de texto:</b> escribe tu mensaje y pulsa <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>. Se corrige solo; <kbd>Ctrl</kbd>+<kbd>Z</kbd> lo deshace. Si seleccionas una parte, solo se corrige esa parte.</li>
+    <li><b>En Google Docs y Google Sheets:</b> selecciona el texto (o la celda), cópialo con <kbd>Ctrl</kbd>+<kbd>C</kbd>, pulsa <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> y, cuando diga "Ya está copiado", pega con <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+    <li><b>Clic derecho</b> sobre un texto seleccionado: <i>Corregir ortografía y gramática</i>.</li>
     <li><b>Ícono de la extensión:</b> pega cualquier texto y corrígelo ahí.</li>
   </ul>
-  <p>Para cambiar los atajos, abre <code>chrome://extensions/shortcuts</code>.</p>
+  <p>El servicio gratis acepta unas 20 correcciones por minuto. Para cambiar el atajo, abre <code>chrome://extensions/shortcuts</code>.</p>
 </main>
 <script src="options.js"></script>
 </body>

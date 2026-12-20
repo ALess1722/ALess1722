@@ -2,28 +2,25 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Autocorrector IA</title>
+  <title>Corrector gratis</title>
   <link rel="stylesheet" href="estilos.css">
   <style>
     body{width:380px;padding:14px}
     textarea{min-height:110px}
     .resultado{white-space:pre-wrap;word-break:break-word;background:var(--caja);border:1px solid var(--borde);border-radius:8px;padding:8px 10px;margin-top:10px;max-height:220px;overflow:auto}
     .pie{margin-top:10px;font-size:12px;color:var(--suave)}
+    del{color:var(--rojo)} ins{color:var(--verde);text-decoration:none;font-weight:600}
   </style>
 </head>
 <body>
   <textarea id="entrada" placeholder="Pega o escribe aquí tu texto…" autofocus></textarea>
   <div class="fila" style="margin-top:8px">
-    <button class="p" data-modo="corregir">Corregir</button>
-    <button data-modo="mejorar">Mejorar</button>
-    <button data-modo="parafrasear">Parafrasear</button>
+    <button id="corregir" class="p">Corregir</button>
+    <button id="copiar" hidden>Copiar resultado</button>
   </div>
   <div id="estado" class="pie"></div>
   <div id="resultado" class="resultado" hidden></div>
-  <div class="fila" style="margin-top:8px">
-    <button id="copiar" hidden>Copiar</button>
-  </div>
-  <div class="pie">Atajos: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> corregir · <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> mejorar · <a href="#" id="opciones">Opciones</a></div>
+  <div class="pie">Atajo en cualquier página: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> · <a href="#" id="opciones">Opciones</a></div>
   <script src="popup.js"></script>
 </body>
 </html>

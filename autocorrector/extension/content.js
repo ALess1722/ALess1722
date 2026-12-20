@@ -10,7 +10,7 @@
 
   chrome.runtime.onMessage.addListener((mensaje) => {
     if (mensaje.tipo === "ejecutar") {
-      if (mensaje.forzar || debeActuar()) ejecutar(mensaje.modo);
+      if (mensaje.forzar || debeActuar()) ejecutar();
     } else if (mensaje.tipo === "panel" && ES_PRINCIPAL) {
       Panel.mostrar(mensaje);
     }
@@ -38,7 +38,7 @@
     }));
   }
 
-  async function ejecutar(modo) {
+  async function ejecutar() {
     if (ocupado) return;
     ocupado = true;
     try {
@@ -54,7 +54,6 @@
         if (!texto.trim()) {
           panel({
             estado: "error",
-            modo,
             error: EN_GOOGLE_DOCS
               ? "Selecciona el texto y cópialo con Ctrl+C antes de usar el atajo."
               : "Selecciona texto, haz clic en un campo con texto, o cópialo con Ctrl+C antes de usar el atajo.",
@@ -63,25 +62,23 @@
         }
       }
 
-      panel({ estado: "cargando", modo, original: texto, desdePortapapeles });
-      const r = await enviar({ tipo: "procesar", texto, modo });
+      panel({ estado: "cargando", desdePortapapeles });
+      const r = await enviar({ tipo: "corregir", texto });
       if (!r?.ok) {
-        panel({ estado: "error", modo, original: texto, error: r?.error ?? "Error desconocido" });
+        panel({ estado: "error", error: r?.error ?? "Error desconocido" });
+        return;
+      }
+      if (!r.cambios.length) {
+        panel({ estado: "sinErrores" });
         return;
       }
 
       if (objetivo && objetivo.reemplazar(r.texto)) {
-        panel({ estado: "reemplazado", modo, original: texto, resultado: r.texto });
+        panel({ estado: "reemplazado", cambios: r.cambios });
         return;
       }
       const copia = await enviar({ tipo: "copiar", texto: r.texto });
-      panel({
-        estado: copia?.ok ? "copiado" : "listo",
-        modo,
-        original: texto,
-        resultado: r.texto,
-        desdePortapapeles,
-      });
+      panel({ estado: copia?.ok ? "copiado" : "listo", resultado: r.texto, cambios: r.cambios });
     } finally {
       ocupado = false;
     }
@@ -182,8 +179,6 @@
 
   // ---------- Panel flotante (solo en el marco principal) ----------
 
-  const NOMBRES = { corregir: "Corregir", mejorar: "Mejorar para cliente", parafrasear: "Parafrasear" };
-
   const Panel = {
     host: null,
     raiz: null,
@@ -204,6 +199,10 @@
           .x{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:#656d76;padding:2px 4px}
           .estado{color:#656d76;font-size:13px}
           .estado.ok{color:#1a7f37}.estado.error{color:#cf222e}
+          .cambios{margin:8px 0 0;padding:0;list-style:none;font-size:13px;max-height:140px;overflow:auto}
+          .cambios li{padding:1px 0}
+          .cambios del{color:#cf222e;text-decoration:line-through}
+          .cambios ins{color:#1a7f37;text-decoration:none;font-weight:600}
           .texto{white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;background:#f6f8fa;
             border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px}
           .acciones{display:flex;gap:8px;margin-top:10px}
@@ -216,6 +215,7 @@
         <div class="caja" role="status" aria-live="polite">
           <div class="cab"><div class="spin" hidden></div><div class="titulo"></div><button class="x" title="Cerrar">×</button></div>
           <div class="estado"></div>
+          <ul class="cambios" hidden></ul>
           <div class="texto" hidden></div>
           <div class="acciones" hidden><button class="b p copiar">Copiar</button><button class="b cerrar">Cerrar</button></div>
         </div>`;
@@ -237,31 +237,49 @@
       clearTimeout(this.temporizador);
       const $ = (s) => this.raiz.querySelector(s);
       this.resultado = d.resultado;
-      $(".titulo").textContent = `Autocorrector · ${NOMBRES[d.modo] ?? ""}`;
+      $(".titulo").textContent = "Corrector";
       $(".spin").hidden = d.estado !== "cargando";
       $(".texto").hidden = true;
       $(".acciones").hidden = true;
+      this.pintarCambios(d.cambios);
+      const n = d.cambios?.length ?? 0;
+      const correcciones = `${n} ${n === 1 ? "corrección" : "correcciones"}`;
 
       if (d.estado === "cargando") {
-        this.pintarEstado(d.desdePortapapeles ? "Trabajando con el texto que copiaste…" : "Trabajando…");
+        this.pintarEstado(d.desdePortapapeles ? "Revisando el texto que copiaste…" : "Revisando…");
       } else if (d.estado === "error") {
         this.pintarEstado(d.error, "error");
+      } else if (d.estado === "sinErrores") {
+        this.pintarEstado("✓ No encontré errores.", "ok");
+        this.temporizador = setTimeout(() => this.cerrar(), 2500);
       } else if (d.estado === "reemplazado") {
-        this.pintarEstado(sinCambios(d) ? "✓ Ya estaba bien." : "✓ Listo. Si no te gusta, Ctrl+Z para deshacer.", "ok");
-        this.temporizador = setTimeout(() => this.cerrar(), 4000);
+        this.pintarEstado(`✓ ${correcciones}. Ctrl+Z para deshacer.`, "ok");
+        this.temporizador = setTimeout(() => this.cerrar(), 5000);
       } else {
         this.pintarEstado(
-          d.estado === "copiado"
-            ? sinCambios(d)
-              ? "✓ Ya estaba bien (quedó copiado)."
-              : "✓ Copiado. Pega con Ctrl+V sobre tu selección."
-            : "Listo. Usa el botón Copiar.",
+          d.estado === "copiado" ? `✓ ${correcciones}. Ya está copiado: pega con Ctrl+V.` : `${correcciones}. Usa el botón Copiar.`,
           d.estado === "copiado" ? "ok" : ""
         );
         $(".texto").textContent = d.resultado;
         $(".texto").hidden = false;
         $(".acciones").hidden = false;
       }
+    },
+
+    pintarCambios(cambios) {
+      const ul = this.raiz.querySelector(".cambios");
+      ul.replaceChildren();
+      ul.hidden = !cambios?.length;
+      for (const c of (cambios ?? []).slice(0, 12)) {
+        const li = document.createElement("li");
+        const del = document.createElement("del");
+        const ins = document.createElement("ins");
+        del.textContent = c.original.trim() || "␣";
+        ins.textContent = c.sugerencia.trim() || "(quitar)";
+        li.append(del, " → ", ins);
+        ul.append(li);
+      }
+      if ((cambios?.length ?? 0) > 12) ul.append(Object.assign(document.createElement("li"), { textContent: `y ${cambios.length - 12} más…` }));
     },
 
     pintarEstado(texto, clase = "") {
@@ -276,10 +294,6 @@
       this.host = null;
     },
   };
-
-  function sinCambios(d) {
-    return normalizar(d.original) === normalizar(d.resultado);
-  }
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && Panel.host) Panel.cerrar();

@@ -1,35 +1,58 @@
 {
   "manifest_version": 3,
-  "name": "Autocorrector IA",
-  "version": "1.0.0",
-  "description": "Corrige y mejora tus mensajes con IA en cualquier página, Google Docs, Google Sheets y tu CRM.",
-  "permissions": ["storage", "contextMenus", "offscreen", "clipboardRead", "clipboardWrite"],
-  "host_permissions": ["https://api.anthropic.com/*"],
-  "background": { "service_worker": "background.js" },
+  "name": "Corrector gratis",
+  "version": "2.0.0",
+  "description": "Corrige ortografía y gramática gratis en cualquier página, Google Docs, Google Sheets y tu CRM (con LanguageTool).",
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "offscreen",
+    "clipboardRead",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://api.languagetool.org/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
       "all_frames": true,
       "match_about_blank": true,
       "run_at": "document_idle"
     }
   ],
   "action": {
-    "default_title": "Autocorrector IA",
+    "default_title": "Corrector gratis",
     "default_popup": "popup.html",
-    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
   },
-  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
   "options_page": "options.html",
   "commands": {
     "corregir": {
-      "suggested_key": { "default": "Alt+Shift+C", "mac": "Alt+Shift+C" },
+      "suggested_key": {
+        "default": "Alt+Shift+C",
+        "mac": "Alt+Shift+C"
+      },
       "description": "Corregir ortografía y gramática"
-    },
-    "mejorar": {
-      "suggested_key": { "default": "Alt+Shift+M", "mac": "Alt+Shift+M" },
-      "description": "Mejorar el mensaje para un cliente"
     }
   }
 }

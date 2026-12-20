@@ -1,28 +1,28 @@
 const $ = (id) => document.getElementById(id);
-const botones = document.querySelectorAll("button[data-modo]");
 
 function estado(texto, clase = "") {
   $("estado").textContent = texto;
   $("estado").className = `pie ${clase}`;
 }
 
-for (const b of botones) {
-  b.onclick = async () => {
-    const texto = $("entrada").value;
-    if (!texto.trim()) return estado("Escribe o pega un texto primero.", "error");
-    botones.forEach((x) => (x.disabled = true));
-    $("resultado").hidden = true;
-    $("copiar").hidden = true;
-    estado("Trabajando…");
-    const r = await chrome.runtime.sendMessage({ tipo: "procesar", texto, modo: b.dataset.modo });
-    botones.forEach((x) => (x.disabled = false));
-    if (!r?.ok) return estado(r?.error ?? "Error desconocido", "error");
-    estado("");
-    $("resultado").textContent = r.texto;
-    $("resultado").hidden = false;
-    $("copiar").hidden = false;
-  };
-}
+$("corregir").onclick = async () => {
+  const texto = $("entrada").value;
+  if (!texto.trim()) return estado("Escribe o pega un texto primero.", "error");
+  $("corregir").disabled = true;
+  $("resultado").hidden = true;
+  $("copiar").hidden = true;
+  estado("Revisando…");
+  const r = await chrome.runtime.sendMessage({ tipo: "corregir", texto });
+  $("corregir").disabled = false;
+  if (!r?.ok) return estado(r?.error ?? "Error desconocido", "error");
+  if (!r.cambios.length) return estado("✓ No encontré errores.", "ok");
+
+  const n = r.cambios.length;
+  estado(`${n} ${n === 1 ? "corrección" : "correcciones"}: ` + r.cambios.map((c) => `${c.original.trim()} → ${c.sugerencia.trim()}`).join(", "));
+  $("resultado").textContent = r.texto;
+  $("resultado").hidden = false;
+  $("copiar").hidden = false;
+};
 
 $("copiar").onclick = async () => {
   await navigator.clipboard.writeText($("resultado").textContent);
@@ -35,5 +35,5 @@ $("opciones").onclick = (e) => {
 };
 
 $("entrada").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) botones[0].click();
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("corregir").click();
 });
